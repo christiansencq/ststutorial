@@ -1,0 +1,79 @@
+[gd_scene load_steps=9 format=3 uid="uid://bc7mnr7cleur1"]
+
+[ext_resource type="Script" uid="uid://cnmcn2d1w7cdt" path="res://scenes/card_ui/card_ui.gd" id="1_1kpl7"]
+[ext_resource type="Theme" uid="uid://cqy4y2px2yks5" path="res://main_theme.tres" id="1_s55cg"]
+[ext_resource type="Script" uid="uid://dndwrm5p5grk8" path="res://scenes/card_ui/card_state_machine.gd" id="3_psaan"]
+[ext_resource type="Script" uid="uid://ddse6up46tv3l" path="res://scenes/card_ui/card_states/card_base_state.gd" id="4_di10o"]
+[ext_resource type="Script" uid="uid://8fwu8seyncw8" path="res://scenes/card_ui/card_states/card_clicked_state.gd" id="5_orrkt"]
+[ext_resource type="Script" uid="uid://c5woq3x8mbid5" path="res://scenes/card_ui/card_states/card_dragging_state.gd" id="6_yxx8x"]
+[ext_resource type="Script" uid="uid://ljdvntpkqkmq" path="res://scenes/card_ui/card_states/card_released_state.gd" id="7_ci03s"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s55cg"]
+size = Vector2(25, 30)
+
+[node name="CardUI" type="Control"]
+custom_minimum_size = Vector2(25, 30)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -231.0
+offset_bottom = -114.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_1kpl7")
+
+[node name="Color" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(5.28235e-06, 0.372666, 0.0511857, 1)
+
+[node name="State" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_s55cg")
+text = "state"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DropPointDetector" type="Area2D" parent="."]
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DropPointDetector"]
+position = Vector2(12.5, 15)
+shape = SubResource("RectangleShape2D_s55cg")
+
+[node name="CardStateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("3_psaan")
+initial_state = NodePath("CardBaseState")
+
+[node name="CardBaseState" type="Node" parent="CardStateMachine"]
+script = ExtResource("4_di10o")
+
+[node name="CardClickedState" type="Node" parent="CardStateMachine"]
+script = ExtResource("5_orrkt")
+state = 1
+
+[node name="CardDraggingState" type="Node" parent="CardStateMachine"]
+script = ExtResource("6_yxx8x")
+state = 2
+
+[node name="CardReleasedState" type="Node" parent="CardStateMachine"]
+script = ExtResource("7_ci03s")
+state = 4
+
+[connection signal="gui_input" from="." to="." method="_on_gui_input"]
+[connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="." to="." method="_on_mouse_exited"]
+[connection signal="area_entered" from="DropPointDetector" to="." method="_on_drop_point_detector_area_entered"]
+[connection signal="area_exited" from="DropPointDetector" to="." method="_on_drop_point_detector_area_exited"]
